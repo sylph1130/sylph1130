@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>護理國考隨身本_V2.4</title>
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --primary-color: #4a90e2;
+            --text-color: #333333;
+            --accent-color: #e2844a;
+            --success-color: #48bb78;
+            --gemini-color: #6c5ce7;
+            --danger-color: #e53e3e;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 20px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .container { width: 100%; max-width: 500px; }
+        header { text-align: center; margin-bottom: 15px; }
+        h1 { font-size: 1.3rem; color: #2c3e50; margin: 0; }
+        
+        /* 🔒 密碼鎖專屬極簡樣式 */
+        .lock-screen {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            min-height: 70vh; width: 100%; max-width: 400px; text-align: center;
+        }
+        .lock-box { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); width: 100%; }
+        .lock-input { width: 90%; padding: 12px; border: 2px solid #cbd5e0; border-radius: 10px; font-size: 1.1rem; text-align: center; letter-spacing: 2px; margin-bottom: 15px; }
+        .lock-btn { width: 96%; padding: 12px; background: var(--gemini-color); color: white; border: none; border-radius: 10px; font-weight: bold; font-size: 1rem; cursor: pointer; }
+        
+        /* 主功能區預設完全隱形 */
+        #mainAppContent { display: none; width: 100%; }
+
+        .top-actions { display: flex; gap: 8px; width: 100%; margin-bottom: 15px; }
+        .btn-top {
+            flex: 1; padding: 12px; border-radius: 10px; border: none;
+            font-weight: bold; color: white; cursor: pointer; font-size: 0.85rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center;
+        }
+        .btn-top-overview { background-color: #4a5568; }
+        .btn-top-gemini { background-color: var(--gemini-color); }
+        .btn-top-add { background-color: var(--primary-color); }
+
+        .panel-box {
+            background: white; padding: 18px; border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08); margin-bottom: 15px; display: none;
+        }
+        .panel-box h3 { margin-top: 0; color: #2c3e50; font-size: 1.1rem; }
+
+        .control-panel { display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px; width: 100%; }
+        .filter-row { display: flex; gap: 8px; width: 100%; }
+        .filter-row select { flex: 1; }
+        select, button { padding: 8px 12px; border-radius: 8px; border: 1px solid #ccc; background: white; font-size: 0.9rem; cursor: pointer; }
+        button.btn-next { background-color: var(--accent-color); color: white; border: none; font-weight: bold; width: 100%; padding: 10px; }
+        
+        .card {
+            background: var(--card-bg); border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            padding: 25px; min-height: 250px; display: flex; flex-direction: column;
+            justify-content: space-between; margin-bottom: 20px; border-left: 5px solid var(--primary-color);
+            position: relative;
+        }
+        .card-header-area { display: flex; justify-content: space-between; align-items: flex-start; width: 100%; }
+        .card-tag { font-size: 0.8rem; background: #edf2f7; padding: 4px 8px; border-radius: 4px; color: #4a5568; font-weight: bold; margin-right: 5px; }
+        
+        .status-marker-zone { display: flex; gap: 4px; }
+        .marker-btn {
+            font-size: 1.1rem; border: 1px solid #e2e8f0; background: #f8fafc;
+            padding: 2px 6px; border-radius: 6px; cursor: pointer; transition: all 0.2s ease;
+            opacity: 0.2; filter: grayscale(100%);
+        }
+        .marker-btn.active { opacity: 1 !important; filter: none !important; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.1); border-color: #cbd5e0; }
+
+        .card-content { font-size: 1.05rem; line-height: 1.6; margin: 15px 0; white-space: pre-wrap; }
+        .card-media { width: 100%; text-align: center; margin-bottom: 10px; }
+        .card-media img { max-width: 100%; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .card-actions { display: flex; gap: 8px; margin-top: 5px; flex-wrap: wrap; }
+        
+        .relation-panel { display: flex; flex-direction: column; gap: 8px; margin-top: 15px; border-top: 1px dashed #e2e8f0; padding-top: 15px; }
+        .relation-title { font-size: 0.85rem; color: #718096; }
+        .relation-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+        .btn-relation { background: #edf2f7; border: 1px solid #cbd5e0; color: #2d3748; font-size: 0.85rem; border-radius: 6px; padding: 6px 10px; }
+        
+        .form-group { margin-bottom: 12px; display: flex; flex-direction: column; }
+        .form-group label { font-size: 0.85rem; margin-bottom: 4px; font-weight: bold; }
+        .form-group input, .form-group textarea, .form-group select { padding: 8px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 0.95rem; }
+        
+        .toast { position: fixed; bottom: 20px; background: #333; color: white; padding: 10px 20px; border-radius: 20px; font-size: 0.9rem; display: none; z-index: 1000; }
+        
+        .tree-cat { margin-bottom: 8px; border-radius: 8px; overflow: hidden; }
+        .tree-cat-title { 
+            font-weight: bold; color: white; background: #2d3748; padding: 10px; 
+            cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+            user-select: none; font-size: 0.95rem;
+        }
+        .tree-cat-title:hover { background: #4a5568; }
+        .tree-cat-content { display: none; background: #f8fafc; padding: 8px; border: 1px solid #cbd5e0; border-top: none; border-radius: 0 0 8px 8px; }
+        
+        .tree-chap { margin-bottom: 8px; background: white; border-radius: 6px; padding: 6px; border-left: 4px solid var(--primary-color); box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .tree-chap-title { font-weight: bold; color: #4a5568; font-size: 0.9rem; margin-bottom: 5px; }
+        .tree-notes { display: flex; flex-wrap: wrap; gap: 4px; }
+        .item-link { display: inline-block; background: #edf2f7; border: 1px solid #e2e8f0; padding: 4px 10px; border-radius: 15px; font-size: 0.85rem; color: #4a5568; cursor: pointer; }
+        .item-link:hover { background: #cbd5e0; }
+        
+        .custom-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 2000; }
+        .modal-content { background: white; padding: 25px; border-radius: 20px; max-width: 400px; width: 85%; box-shadow: 0 10px 30px rgba(0,0,0,0.15); text-align: center; }
+        .modal-content h4 { margin: 0 0 10px 0; color: var(--danger-color); font-size: 1.2rem; }
+        .modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
+        .modal-btn { flex: 1; padding: 10px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; }
+        
+        .bottom-management {
+            width: 100%; background: white; padding: 15px; border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-top: 15px; border-top: 4px solid var(--success-color);
+        }
+        .bottom-btn-row { display: flex; gap: 10px; width: 100%; }
+        .btn-bottom-action { flex: 1; padding: 12px; border-radius: 10px; border: none; font-weight: bold; color: white; cursor: pointer; font-size: 0.9rem; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="lock-screen" id="lockScreenPanel">
+    <div class="lock-box">
+        <h2 style="margin-top:0; color:#2c3e50; font-size:1.25rem;">🔒 希希專屬防線：請解鎖驗證</h2>
+        <input type="password" id="appPasswordInput" class="lock-input" placeholder="請輸入解鎖金鑰...">
+        <button class="lock-btn" onclick="verifySecurePassword()">驗證鑰匙進入</button>
+    </div>
+</div>
+
+<div class="container" id="mainAppContent">
+    <header>
+        <h1>護理國考隨身本_V2.4 ⏱️</h1>
+    </header>
+
+    <div class="top-actions">
+        <button class="btn-top btn-top-overview" onclick="togglePanel('overviewPanel'); renderOverview();">📋 課本總覽樹</button>
+        <button class="btn-top btn-top-gemini" onclick="togglePanel('geminiPanel')">🤖 Gemini 快充</button>
+        <button class="btn-top btn-top-add" onclick="togglePanel('addNotePanel')">➕ 新增便利貼</button>
+    </div>
+
+    <div class="panel-box" id="geminiPanel">
+        <h3>🤖 Gemini 筆記智慧快充門</h3>
+        <div class="form-group">
+            <textarea id="geminiImportArea" rows="5" placeholder="請在此貼上小管家產出的專屬快充資料包格式..."></textarea>
+        </div>
+        <div class="form-group" style="margin-bottom: 15px;">
+            <label style="font-size:0.85rem; font-weight:bold; color:var(--gemini-color);">🖼️ 自訂上傳圖解 (拍照/選取本機圖片):</label>
+            <input type="file" id="geminiImageFile" accept="image/*" onchange="handleGeminiImageUpload(this)">
+            <input type="hidden" id="geminiImgBase64">
+            <div id="geminiImagePreview" style="margin-top: 5px; text-align: center; display: none;">
+                <span style="font-size: 0.8rem; color:var(--success-color); font-weight:bold;">快充圖檔已就緒 🗸</span>
+            </div>
+        </div>
+        <button class="btn-top btn-top-gemini" style="width:100%;" onclick="importFromGemini()">⚡ 執行智慧解析匯入</button>
+    </div>
+
+    <div class="panel-box" id="addNotePanel">
+        <h3 id="editorHeading">➕ 新增/修改記憶錨點</h3>
+        <div class="form-group">
+            <label>唯一代碼ID (不可重複):</label>
+            <input type="text" id="nodeId" placeholder="例如: 動作電位">
+        </div>
+        <div class="form-group">
+            <select id="nodeCategory">
+                <option value="解剖生理">解剖生理</option>
+                <option value="基本護理">基本護理</option>
+                <option value="內外護理">內外護理</option>
+                <option value="藥理學">藥理學</option>
+                <option value="精神科護理">精神科護理</option>
+                <option value="兒科護理">兒科護理</option>
+                <option value="產科護理">產科護理</option>
+                <option value="社區衛生">社區衛生</option>
+                <option value="護理行政">護理行政</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>對應課本章節:</label>
+            <input type="text" id="nodeChapter" placeholder="例如: 第一章 神經系統">
+        </div>
+        <div class="form-group">
+            <label>記憶卡內容 (核心去雜訊錨點):</label>
+            <textarea id="nodeContent" rows="5" placeholder="輸入去雜訊的核心筆記..."></textarea>
+        </div>
+        <div class="form-group">
+            <label>🖼️ 上傳圖解（支持手機拍照/本機圖檔）:</label>
+            <input type="file" id="nodeImageFile" accept="image/*" onchange="handleImageUpload(this)">
+            <input type="hidden" id="nodeImgBase64">
+            <div id="imagePreviewContainer" style="margin-top: 5px; text-align: center; display: none;">
+                <span style="font-size: 0.8rem; color:var(--success-color); font-weight:bold;">圖檔就緒 🗸</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>延伸觀念ID (用半形逗號分開):</label>
+            <input type="text" id="nodeRelations" placeholder="例如: 生命徵象正常值">
+        </div>
+        <div style="display:flex; gap:10px;">
+            <button class="btn-top btn-top-add" style="flex:1;" onclick="validateAndSaveNote()">💾 儲存筆記</button>
+            <button style="background:#edf2f7; color:#4a5568; border:1px solid #ccc; border-radius:8px;" onclick="cancelEdit()">取消</button>
+        </div>
+    </div>
+
+    <div class="panel-box" id="overviewPanel">
+        <h3>📋 課本對照總覽樹 (點選科目展開/摺疊)</h3>
+        <div id="overviewContainer"></div>
+    </div>
+
+    <div class="control-panel">
+        <div class="filter-row">
+            <select id="categoryFilter" onchange="filterCategory()">
+                <option value="all">全科目範圍</option>
+                <option value="解剖生理">解剖生理</option>
+                <option value="基本護理">基本護理</option>
+                <option value="內外護理">內外護理</option>
+                <option value="藥理學">藥理學</option>
+                <option value="精神科護理">精神科護理</option>
+                <option value="兒科護理">兒科護理</option>
+                <option value="產科護理">產科護理</option>
+                <option value="社區衛生">社區衛生</option>
+                <option value="護理行政">護理行政</option>
+            </select>
+            <select id="statusFilter" onchange="filterCategory()">
+                <option value="all">全標記範圍</option>
+                <option value="☀️">☀️</option>
+                <option value="⭐">⭐</option>
+                <option value="📌">📌</option>
+                <option value="👌🏻">👌🏻</option>
+            </select>
+        </div>
+        <button class="btn-next" onclick="nextCard()">下一張卡片 ➡️</button>
+    </div>
+
+    <div class="card" id="cardDisplay">
+        <div>
+            <div class="card-header-area">
+                <div>
+                    <span class="card-tag" id="cardTag">分類</span>
+                    <span class="card-tag" id="cardChapTag" style="background:#e2e8f0;">章節</span>
+                </div>
+                <div class="status-marker-zone">
+                    <span class="marker-btn" id="m-☀️" onclick="toggleCardMarker('☀️')">☀️</span>
+                    <span class="marker-btn" id="m-⭐" onclick="toggleCardMarker('⭐')">⭐</span>
+                    <span class="marker-btn" id="m-📌" onclick="toggleCardMarker('📌')">📌</span>
+                    <span class="marker-btn" id="m-👌🏻" onclick="toggleCardMarker('👌🏻')">👌🏻</span>
+                </div>
+            </div>
+            <div id="cardTitle" style="font-weight: bold; margin-top:12px; color:#2c3e50; font-size:1.15rem;">核心考點名稱</div>
+            
+            <div class="card-media" id="cardMedia"></div>
+            <div class="card-content" id="cardContent">核心資料載入中...</div>
+        </div>
+        
+        <div class="card-actions">
+            <button style="background: #edf2f7; color: #4a5568;" onclick="editCurrentCard()">✏️ 編輯卡片</button>
+            <button style="background: #fff5f5; color: var(--danger-color); border: 1px solid #fed7d7;" onclick="triggerDeleteCard()">❌ 刪除此卡</button>
+        </div>
+        
+        <div class="relation-panel" id="relationPanel">
+            <div class="relation-title">🔗 延伸觀念傳送門：</div>
+            <div class="relation-buttons" id="relationButtons"></div>
+        </div>
+    </div>
+    
+    <div class="bottom-management">
+        <div class="bottom-btn-row">
+            <button class="btn-bottom-action" style="background-color:#718096;" onclick="togglePanel('bottomImportBox')">📂 覆蓋/匯入舊筆記</button>
+            <button class="btn-bottom-action" style="background-color:var(--success-color);" onclick="exportDatabaseFile()">📦 安全備份備用</button>
+        </div>
+        
+        <div id="bottomImportBox" style="display:none; margin-top:12px; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #cbd5e0;">
+            <label style="font-size:0.8rem; font-weight:bold; color:#4a5568; display:block; margin-bottom:5px;">上傳當前電腦的備份檔：</label>
+            <input type="file" id="databaseFileInput" accept=".json" onchange="importDatabaseFile(this)">
+        </div>
+    </div>
+</div>
+
+<div class="custom-modal" id="dupModal">
+    <div class="modal-content">
+        <h4>⚠️ 發現高度類似的重點！</h4>
+        <p>系統檢測到這份內容與現有卡片 <strong id="dupTargetId" style="color:var(--accent-color);">[考點]</strong> 相似度極高！</p>
+        <div class="modal-buttons">
+            <button class="modal-btn" style="background:var(--primary-color); color:white;" onclick="viewDuplicateCard()">👁️ 查看原重點</button>
+            <button class="modal-btn" style="background:#edf2f7; color:#4a5568; border:1px solid #ccc;" onclick="forceSaveCard()">⚠️ 強制覆蓋</button>
+        </div>
+    </div>
+</div>
+
+<div class="custom-modal" id="deleteModal">
+    <div class="modal-content">
+        <h4 style="color:var(--danger-color);">🚨 確定要永久刪除這張筆記嗎？</h4>
+        <p>妳正在刪除：<strong id="deleteTargetId" style="color:black;">[考點名稱]</strong></p>
+        <p style="font-size:0.85rem; color:#718096; text-align:left; background:#fff5f5; padding:8px; border-radius:6px;">請在下方輸入「<span style="color:var(--danger-color); font-weight:bold;">刪除</span>」兩個字才能執行移除。</p>
+        <div class="form-group" style="margin-top:10px;">
+            <input type="text" id="deleteVerifyInput" placeholder="在此打字..." autocomplete="off">
+        </div>
+        <div class="modal-buttons">
+            <button class="modal-btn" style="background:var(--danger-color); color:white;" onclick="confirmDeleteCard()">🔥 永久刪除</button>
+            <button class="modal-btn" style="background:#edf2f7; color:#4a5568; border:1px solid #ccc;" onclick="closeDeleteModal()">取消</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toastMessage">儲存成功</div>
+
+<script>
+    let db = {};
+    const defaultData = {
+        "動作電位": {
+            category: "解剖生理", chapter: "第一章 神經系統傳導", marker: "",
+            content: "【神經衝動傳導：動作電位三部曲】\n\n1. 去極化 (Depolarization)：鈉通道打開，Na+ 衝進胞內，電位奔向 +30 mV。\n2. 再極化 (Repolarization)：鈉通道關，鉀通道慢吞吞開，K+ 衝出胞外。\n3. 過極化 (Hyperpolarization)：鉀通道關太慢，K+ 跑太多，電位比靜止電位還低。",
+            img: "", relations: []
+        }
+    };
+
+    // 🔒 密碼驗證核心神經：希希專屬密碼，打對一次終身免輸入
+    function verifySecurePassword() {
+        const inputVal = document.getElementById("appPasswordInput").value;
+        if (inputVal === "sylph1130") {
+            localStorage.setItem("chichi_auth_token", "passed"); // 綁定安全權限
+            unlockAppInterface();
+        } else {
+            alert("❌ 驗證密鑰錯誤！請重新輸入。");
+        }
+    }
+
+    function unlockAppInterface() {
+        document.getElementById("lockScreenPanel").style.display = "none";
+        document.getElementById("mainAppContent").style.display = "block";
+        loadFromLocalStorage();
+        let keys = Object.keys(db);
+        if(keys.length > 0) renderCard(keys[0]);
+    }
+
+    function saveToLocalStorage() {
+        localStorage.setItem("chichi_nursing_db", JSON.stringify(db));
+    }
+
+    function loadFromLocalStorage() {
+        const localData = localStorage.getItem("chichi_nursing_db");
+        if (localData) {
+            try { db = JSON.parse(localData); } catch(e) { db = defaultData; }
+        } else {
+            db = defaultData;
+            saveToLocalStorage();
+        }
+    }
+
+    let currentId = "";
+    let pendingNote = null;
+
+    function togglePanel(panelId) {
+        if(!panelId) {
+            ['geminiPanel', 'addNotePanel', 'overviewPanel'].forEach(p => document.getElementById(p).style.display = 'none');
+            return;
+        }
+        const target = document.getElementById(panelId);
+        if(panelId === 'bottomImportBox') {
+            target.style.display = (target.style.display === 'block') ? 'none' : 'block';
+            return;
+        }
+        const panels = ['geminiPanel', 'addNotePanel', 'overviewPanel'];
+        panels.forEach(p => {
+            document.getElementById(p).style.display = (p === panelId && document.getElementById(p).style.display !== 'block') ? 'block' : 'none';
+        });
+    }
+
+    function toggleCardMarker(markerSymbol) {
+        if(!db[currentId]) return;
+        if(db[currentId].marker === markerSymbol) { db[currentId].marker = ""; } 
+        else { db[currentId].marker = markerSymbol; }
+        updateMarkerUI(db[currentId].marker);
+        saveToLocalStorage();
+        showToast(`狀態標記成功！`);
+    }
+
+    function updateMarkerUI(activeMarker) {
+        const markers = ['☀️', '⭐', '📌', '👌🏻'];
+        markers.forEach(m => {
+            const btn = document.getElementById(`m-${m}`);
+            if(btn) {
+                if(m === activeMarker) { btn.classList.add('active'); } 
+                else { btn.classList.remove('active'); }
+            }
+        });
+    }
+
+    function parseChapterNumber(chapStr) {
+        if (!chapStr) return 999;
+        const numMatch = chapStr.match(/\d+/);
+        if (numMatch) return parseInt(numMatch[0], 10);
+        const chineseNums = {
+            "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10,
+            "十一": 11, "十二": 12, "十三": 13, "十四": 14, "十五": 15, "十六": 16, "十七": 17, "十八": 18, "十九": 19, "二十": 20
+        };
+        for (let key in chineseNums) {
+            if (chapStr.includes(`第${key}章`) || chapStr.includes(key)) return chineseNums[key];
+        }
+        return 998;
+    }
+
+    function renderOverview() {
+        const container = document.getElementById("overviewContainer");
+        container.innerHTML = "";
+        const categories = ["解剖生理", "基本護理", "內外護理", "藥理學", "精神科護理", "兒科護理", "產科護理", "社區衛生", "護理行政"];
+        
+        categories.forEach(cat => {
+            let catNotes = Object.keys(db).filter(k => db[k].category === cat);
+            if(catNotes.length === 0) return;
+            
+            let catBox = document.createElement("div");
+            catBox.className = "tree-cat";
+            
+            let titleDiv = document.createElement("div");
+            titleDiv.className = "tree-cat-title";
+            titleDiv.innerHTML = `<span>📂 ${cat} (${catNotes.length}筆)</span><span id="arrow-${cat}">▶</span>`;
+            
+            let contentDiv = document.createElement("div");
+            contentDiv.className = "tree-cat-content";
+            contentDiv.id = `content-${cat}`;
+            
+            titleDiv.onclick = () => {
+                const isOpen = contentDiv.style.display === "block";
+                contentDiv.style.display = isOpen ? "none" : "block";
+                document.getElementById(`arrow-${cat}`).innerText = isOpen ? "▶" : "▼";
+            };
+            
+            let chapters = [...new Set(catNotes.map(k => db[k].chapter || "未分類章節"))];
+            chapters.sort((a, b) => parseChapterNumber(a) - parseChapterNumber(b));
+            
+            chapters.forEach(chap => {
+                let chapNotes = catNotes.filter(k => (db[k].chapter || "未分類章節") === chap);
+                let chapBox = document.createElement("div");
+                chapBox.className = "tree-chap";
+                chapBox.innerHTML = `<div class="tree-chap-title">🔖 ${chap}</div>`;
+                
+                let notesBox = document.createElement("div");
+                notesBox.className = "tree-notes";
+                
+                chapNotes.forEach(it => {
+                    let span = document.createElement("span");
+                    span.className = "item-link";
+                    let mSign = db[it].marker ? ` ${db[it].marker}` : "";
+                    span.innerText = it + mSign;
+                    span.onclick = () => { renderCard(it); togglePanel(''); };
+                    notesBox.appendChild(span);
+                });
+                
+                chapBox.appendChild(notesBox);
+                contentDiv.appendChild(chapBox);
+            });
+            catBox.appendChild(titleDiv);
+            catBox.appendChild(contentDiv);
+            container.appendChild(catBox);
+        });
+    }
+
+    function handleImageUpload(input) {
+        const file = input.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById("nodeImgBase64").value = e.target.result;
+                document.getElementById("imagePreviewContainer").style.display = "block";
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function handleGeminiImageUpload(input) {
+        const file = input.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById("geminiImgBase64").value = e.target.result;
+                document.getElementById("geminiImagePreview").style.display = "block";
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function renderCard(id) {
+        if(!db[id]) {
+            let keys = Object.keys(db);
+            if(keys.length > 0) id = keys[0];
+            else return;
+        }
+        currentId = id;
+        const node = db[id];
+        document.getElementById("cardTag").innerText = node.category;
+        document.getElementById("cardChapTag").innerText = node.chapter || "未分類章節";
+        document.getElementById("cardTitle").innerText = id;
+        document.getElementById("cardContent").innerText = node.content;
+        
+        updateMarkerUI(node.marker || "");
+
+        const mediaDiv = document.getElementById("cardMedia");
+        if(node.img) {
+            mediaDiv.innerHTML = `<img src="${node.img}" alt="圖解">`;
+            mediaDiv.style.display = "block";
+        } else { mediaDiv.innerHTML = ""; mediaDiv.style.display = "none"; }
+        
+        const btnContainer = document.getElementById("relationButtons");
+        btnContainer.innerHTML = "";
+        if(node.relations && node.relations.length > 0) {
+            document.getElementById("relationPanel").style.display = "block";
+            node.relations.forEach(relId => {
+                if(db[relId]) {
+                    let btn = document.createElement("button");
+                    btn.className = "btn-relation";
+                    btn.innerText = `🔗 ${relId}`;
+                    btn.onclick = () => renderCard(relId);
+                    btnContainer.appendChild(btn);
+                }
+            });
+        } else { document.getElementById("relationPanel").style.display = "none"; }
+    }
+
+    function getSimilarity(s1, s2) {
+        s1 = s1.replace(/[\s\n\r\t.,，。、\/#!$%\^&\*;:{}=\-_`~()【】]/g, "");
+        s2 = s2.replace(/[\s\n\r\t.,，。、\/#!$%\^&\*;:{}=\-_`~()【】]/g, "");
+        if(s1.includes(s2) || s2.includes(s1)) return 95;
+        let len1 = s1.length, len2 = s2.length;
+        let matrix = Array(len1 + 1).fill(null).map(() => Array(len2 + 1).fill(0));
+        for (let i = 0; i <= len1; i++) matrix[i][0] = i;
+        for (let j = 0; j <= len2; j++) matrix[0][j] = j;
+        for (let i = 1; i <= len1; i++) {
+            for (let j = 1; j <= len2; j++) {
+                let cost = s1[i - 1] === s2[j - 1] ? 0 : 1;
+                matrix[i][j] = Math.min(matrix[i - 1][j] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j - 1] + cost);
+            }
+        }
+        let minLen = Math.min(len1, len2);
+        if(minLen === 0) return 0;
+        return ((minLen - matrix[len1][len2]) / minLen * 100).toFixed(0);
+    }
+
+    function checkDuplication(newContent, currentInputId) {
+        for (let id in db) {
+            if (id === currentInputId) continue;
+            let sim = getSimilarity(newContent, db[id].content);
+            if (sim >= 70) return { isDup: true, id: id, percent: sim };
+        }
+        return { isDup: false };
+    }
+
+    function nextCard() {
+        const catFilter = document.getElementById("categoryFilter").value;
+        const statusFilter = document.getElementById("statusFilter").value;
+        let keys = Object.keys(db);
+        
+        if(catFilter !== "all") { keys = keys.filter(k => db[k].category === catFilter); }
+        if(statusFilter !== "all") { keys = keys.filter(k => db[k].marker === statusFilter); }
+        
+        if(keys.length === 0) { alert("目前沒有打上此標記的便利貼喔！"); return; }
+        let randomKey = keys[Math.floor(Math.random() * keys.length)];
+        if(keys.length > 1 && randomKey === currentId) { keys = keys.filter(k => k !== currentId); randomKey = keys[0]; }
+        renderCard(randomKey);
+    }
+
+    function filterCategory() { nextCard(); }
+
+    function editCurrentCard() {
+        const node = db[currentId];
+        document.getElementById("editorHeading").innerText = `✏️ 正在修改：${currentId}`;
+        document.getElementById("nodeId").value = currentId;
+        document.getElementById("nodeId").disabled = true;
+        document.getElementById("nodeCategory").value = node.category;
+        document.getElementById("nodeChapter").value = node.chapter || "";
+        document.getElementById("nodeContent").value = node.content;
+        document.getElementById("nodeImgBase64").value = node.img || "";
+        document.getElementById("nodeRelations").value = node.relations ? node.relations.join(", ") : "";
+        document.getElementById("imagePreviewContainer").style.display = node.img ? "block" : "none";
+        
+        togglePanel('addNotePanel');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+        document.getElementById("editorHeading").innerText = "➕ 新增/修改記憶錨點";
+        document.getElementById("nodeId").value = "";
+        document.getElementById("nodeId").disabled = false;
+        document.getElementById("nodeChapter").value = "";
+        document.getElementById("nodeContent").value = "";
+        document.getElementById("nodeImgBase64").value = "";
+        document.getElementById("nodeImageFile").value = "";
+        document.getElementById("nodeRelations").value = "";
+        document.getElementById("imagePreviewContainer").style.display = "none";
+        document.getElementById("addNotePanel").style.display = "none";
+    }
+
+    function validateAndSaveNote() {
+        const id = document.getElementById("nodeId").value.trim();
+        const category = document.getElementById("nodeCategory").value;
+        const chapter = document.getElementById("nodeChapter").value.trim() || "未分類章節";
+        const content = document.getElementById("nodeContent").value.trim();
+        const img = document.getElementById("nodeImgBase64").value;
+        const relInput = document.getElementById("nodeRelations").value;
+
+        if(!id || !content) { alert("請填寫代碼ID與內容！"); return; }
+        let relations = relInput ? relInput.split(",").map(r => r.trim()).filter(r => r.length > 0) : [];
+
+        let isEditingMode = document.getElementById("nodeId").disabled;
+        let dupCheck = checkDuplication(content, isEditingMode ? id : "");
+        
+        let currentMarker = (db[id]) ? db[id].marker : "";
+        pendingNote = { id, category, chapter, content, img, relations, marker: currentMarker };
+
+        if (dupCheck.isDup) {
+            document.getElementById("dupTargetId").innerText = dupCheck.id;
+            document.getElementById("dupModal").style.display = "flex";
+        } else { executeSave(pendingNote); }
+    }
+
+    function executeSave(note) {
+        db[note.id] = { category: note.category, chapter: note.chapter, content: note.content, img: note.img, relations: note.relations, marker: note.marker || "" };
+        saveToLocalStorage();
+        showToast("💾 儲存成功！");
+        renderCard(note.id);
+        cancelEdit();
+    }
+
+    function viewDuplicateCard() {
+        let targetId = document.getElementById("dupTargetId").innerText;
+        renderCard(targetId);
+        document.getElementById("dupModal").style.display = "none";
+        cancelEdit();
+    }
+
+    function forceSaveCard() {
+        if(pendingNote) executeSave(pendingNote);
+        document.getElementById("dupModal").style.display = "none";
+    }
+
+    function triggerDeleteCard() {
+        document.getElementById("deleteTargetId").innerText = currentId;
+        document.getElementById("deleteVerifyInput").value = "";
+        document.getElementById("deleteModal").style.display = "flex";
+    }
+    function closeDeleteModal() { document.getElementById("deleteModal").style.display = "none"; }
+
+    function confirmDeleteCard() {
+        if(document.getElementById("deleteVerifyInput").value.trim() !== "刪除") { alert("請輸入『刪除』。"); return; }
+        delete db[currentId];
+        saveToLocalStorage();
+        closeDeleteModal();
+        showToast("❌ 已永久刪除！");
+        let remaining = Object.keys(db);
+        if(remaining.length > 0) { renderCard(remaining[0]); }
+        else {
+            document.getElementById("cardTitle").innerText = "資料庫空";
+            document.getElementById("cardContent").innerText = "請建立新筆記。";
+            document.getElementById("cardMedia").innerHTML = "";
+            document.getElementById("relationPanel").style.display = "none";
+        }
+    }
+
+    function importFromGemini() {
+        const text = document.getElementById("geminiImportArea").value.trim();
+        if(!text) return;
+        try {
+            const idMatch = text.match(/【代碼ID】\s*[:：]\s*(.*)/);
+            const catMatch = text.match(/【科目分類】\s*[:：]\s*(.*)/);
+            const chapMatch = text.match(/【課本章節】\s*[:：]\s*(.*)/);
+            const contentMatch = text.match(/【核心內容】\s*[:：]\s*([\s\S]*?)(?=(【延伸觀念ID】|==|$))/);
+            const relMatch = text.match(/【延伸觀念ID】\s*[:：]\s*(.*)/);
+
+            if(!idMatch || !catMatch || !contentMatch) { alert("格式解析失敗！"); return; }
+
+            const id = idMatch[1].trim();
+            const category = catMatch[1].trim();
+            const chapter = chapMatch ? chapMatch[1].trim() : "未分類章節";
+            const content = contentMatch[1].trim();
+            const img = document.getElementById("geminiImgBase64").value || "";
+
+            let dupCheck = checkDuplication(content, "");
+            let currentMarker = (db[id]) ? db[id].marker : "";
+            pendingNote = { id, category, chapter, content, img, relations: relMatch && relMatch[1].trim() ? relMatch[1].split(",").map(r => r.trim()).filter(r => r.length > 0) : [], marker: currentMarker };
+
+            if (dupCheck.isDup) {
+                document.getElementById("dupTargetId").innerText = dupCheck.id;
+                document.getElementById("dupModal").style.display = "flex";
+            } else { executeSave(pendingNote); }
+            
+            document.getElementById("geminiImportArea").value = "";
+            document.getElementById("geminiImgBase64").value = "";
+            document.getElementById("geminiImageFile").value = "";
+            document.getElementById("geminiImagePreview").style.display = "none";
+            document.getElementById("geminiPanel").style.display = "none";
+        } catch(e) { alert("匯入發生錯誤。"); }
+    }
+
+    function exportDatabaseFile() {
+        let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db, null, 2));
+        let downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", "希希護理國考資料庫備份.json");
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+        showToast("📦 資料庫安全備份成功！");
+    }
+
+    function importDatabaseFile(input) {
+        const file = input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                db = JSON.parse(e.target.result);
+                saveToLocalStorage();
+                showToast("📂 舊進度已全數覆蓋歸位！");
+                let keys = Object.keys(db);
+                if(keys.length > 0) renderCard(keys[0]);
+                document.getElementById('bottomImportBox').style.display = 'none';
+                input.value = "";
+            } catch (err) { alert("錯誤：這不是合法的備份檔案喔！"); }
+        };
+        reader.readAsText(file);
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById("toastMessage"); toast.innerText = msg; toast.style.display = "block";
+        setTimeout(() => { toast.style.display = "none"; }, 3000);
+    }
+
+    // 頁面初次載入
+    window.onload = function() { 
+        // 🔒 檢查這台裝置是否早就通過驗證了
+        const isAuthed = localStorage.getItem("chichi_auth_token");
+        if (isAuthed === "passed") {
+            unlockAppInterface();
+        }
+        // 如果沒通過，就乖乖卡在密碼鎖畫面
+    }
+</script>
+</body>
+</html>
